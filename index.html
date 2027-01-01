@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareGap FR / AccèsSoins FR — Primary Care Access &amp; Socio-Territorial Vulnerability</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">FR</div>
+        <div>
+          <h1 id="app-title">CareGap FR</h1>
+          <p id="app-subtitle" class="subtitle">Primary Care Accessibility (APL) &amp; Socio-Territorial Vulnerability across French EPCIs</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="vintage-pill" id="header-vintage">DREES APL 2024 · INSEE 2023</div>
+        <button type="button" class="btn-ghost" id="btn-export-csv">Export CSV</button>
+        <button type="button" class="btn-ghost" id="btn-print">Print / PDF</button>
+        <button type="button" class="btn-ghost" id="btn-glossary">Guide &amp; Glossary</button>
+        <div class="lang-toggle" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-nav" aria-label="Primary sections">
+    <div class="container tab-nav-inner">
+      <button type="button" class="tab-btn active" data-tab="map" id="tab-btn-map">Map &amp; Quadrants</button>
+      <button type="button" class="tab-btn" data-tab="matrix" id="tab-btn-matrix">Quadrants &amp; Outliers</button>
+      <button type="button" class="tab-btn" data-tab="drivers" id="tab-btn-drivers">Driver Analysis</button>
+      <button type="button" class="tab-btn" data-tab="scenarios" id="tab-btn-scenarios">Policy Scenarios</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <div id="loading-banner" class="loading-banner">Loading Metropolitan EPCI datasets…</div>
+
+    <!-- TAB 1: MAP & QUADRANTS -->
+    <section id="tab-map" class="tab-panel active">
+      <div class="kpi-strip" id="kpi-strip">
+        <article class="kpi-card">
+          <div class="kpi-label" id="kpi-1-label">Metropolitan EPCIs</div>
+          <div class="kpi-value tabular-nums" id="kpi-1-val">—</div>
+          <div class="kpi-sub" id="kpi-1-sub">—</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label" id="kpi-2-label">Pop. Under APL 2.5</div>
+          <div class="kpi-value tabular-nums" id="kpi-2-val">—</div>
+          <div class="kpi-sub" id="kpi-2-sub">—</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label" id="kpi-3-label">Q1 Priority Zones</div>
+          <div class="kpi-value tabular-nums" id="kpi-3-val">—</div>
+          <div class="kpi-sub" id="kpi-3-sub">—</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label" id="kpi-4-label">Model 1 Variance (R²)</div>
+          <div class="kpi-value tabular-nums" id="kpi-4-val">—</div>
+          <div class="kpi-sub" id="kpi-4-sub">—</div>
+        </article>
+      </div>
+
+      <div class="controls-bar card">
+        <div class="control-group search-group">
+          <label for="commune-search" id="lbl-commune-search">Search Commune / Arrondissement</label>
+          <div class="search-wrapper">
+            <input type="text" id="commune-search" autocomplete="off" placeholder="e.g. Thionville, 75111, Île-d'Yeu…" />
+            <div id="commune-results" class="search-dropdown hidden" role="listbox"></div>
+          </div>
+        </div>
+        <div class="control-group">
+          <label for="map-metric" id="lbl-map-metric">Map Layer</label>
+          <select id="map-metric">
+            <option value="quadrant">Quadrant Typology (Q1–Q4)</option>
+            <option value="apl_gp_2024">GP APL 2024 (consults/inhab/yr)</option>
+            <option value="svi">SVI Vulnerability Index (z)</option>
+            <option value="model1_resid">Model 1 Residual (Obs − Pred)</option>
+            <option value="no_diploma_pct">No Diploma 15+ (%)</option>
+            <option value="med_sl">Median Standard of Living (€)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="density-filter" id="lbl-density-filter">Density Tier</label>
+          <select id="density-filter">
+            <option value="all">All Density Tiers</option>
+            <option value="1">1 — Dense Urban</option>
+            <option value="2">2 — Intermediate Urban</option>
+            <option value="3">3 — Rural</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="dept-filter" id="lbl-dept-filter">Département</label>
+          <select id="dept-filter">
+            <option value="all">All 96 Départements</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="commune-callout" class="commune-callout hidden"></div>
+
+      <div class="map-grid">
+        <div class="card map-card">
+          <div class="card-header">
+            <h2 id="map-title">EPCI Territorial Choropleth (Metropolitan France)</h2>
+            <button type="button" class="btn-ghost" id="btn-reset-zoom">Reset Zoom</button>
+          </div>
+          <div id="epci-map" class="leaflet-host" aria-label="Interactive EPCI Map"></div>
+          <div id="map-legend" class="map-legend"></div>
+        </div>
+
+        <aside class="card detail-card" id="epci-detail">
+          <div class="card-header">
+            <h2 id="detail-heading">EPCI Profile</h2>
+            <span id="detail-quad-badge" class="badge hidden"></span>
+          </div>
+          <div id="detail-empty" class="detail-empty">
+            Click any EPCI polygon on the map or search a commune to inspect access, vulnerability, model residuals, and département inequality.
+          </div>
+          <div id="detail-body" class="detail-body hidden"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUADRANTS & OUTLIERS -->
+    <section id="tab-matrix" class="tab-panel">
+      <p class="tab-cue" id="cue-tab-matrix"></p>
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="scatter-title">Access vs. Vulnerability Matrix (1,230 EPCIs)</h2>
+          </div>
+          <p class="card-note" id="scatter-note">Dashed lines show Metropolitan medians (APL = 3.172, SVI = +0.026). Click any point to inspect.</p>
+          <div class="chart-box-tall">
+            <canvas id="quadrant-scatter"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="quad-table-title">Quadrant Summary (Median Splits)</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="quadrant-table">
+              <thead>
+                <tr>
+                  <th id="qth-quad">Quadrant</th>
+                  <th class="num" id="qth-count">EPCIs</th>
+                  <th class="num" id="qth-pop">Pop. (Std.)</th>
+                  <th class="num" id="qth-u25">Pop &lt; 2.5</th>
+                  <th class="num" id="qth-apl"><abbr class="term-tip" data-tip="apl">Mean APL</abbr></th>
+                  <th class="num" id="qth-svi"><abbr class="term-tip" data-tip="svi">Mean SVI</abbr></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="insight-box" id="quad-insight"></div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <h2 id="outliers-title">Model 1 Residual Outliers (Observed − Predicted APL)</h2>
+          <div class="segmented" role="group">
+            <button type="button" class="seg-btn active" data-outlier="neg" id="btn-out-neg">Top 15 Underserved (−)</button>
+            <button type="button" class="seg-btn" data-outlier="pos" id="btn-out-pos">Top 15 Oversupplied (+)</button>
+          </div>
+        </div>
+        <p class="card-note" id="outliers-note"></p>
+        <div class="table-wrap">
+          <table class="data-table clickable-rows" id="outliers-table">
+            <thead>
+              <tr>
+                <th id="oth-code">SIREN</th>
+                <th id="oth-name">EPCI</th>
+                <th id="oth-dep">Dept</th>
+                <th id="oth-tier">Density</th>
+                <th class="num" id="oth-obs">Obs. APL</th>
+                <th class="num" id="oth-pred">Pred. APL</th>
+                <th class="num" id="oth-resid">Residual</th>
+                <th class="num" id="oth-svi">SVI</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MULTIVARIATE DRIVERS -->
+    <section id="tab-drivers" class="tab-panel">
+      <p class="tab-cue" id="cue-tab-drivers"></p>
+      <div class="card mb-16">
+        <div class="card-header">
+          <h2 id="drivers-title">Multivariate Regression Specifications (HC3 Robust SEs, n = 1,230)</h2>
+          <div class="segmented" id="model-switcher" role="group">
+            <button type="button" class="seg-btn active" data-model="model1_ols_std">Model 1 (OLS)</button>
+            <button type="button" class="seg-btn" data-model="model1b_parsimonious">Model 1b (No Med. SL)</button>
+            <button type="button" class="seg-btn" data-model="model2_density_controlled">Model 2 (+ Density)</button>
+            <button type="button" class="seg-btn" data-model="model3a_wls_pop">Model 3a (Pop WLS)</button>
+          </div>
+        </div>
+        <div class="model-stats-bar" id="model-stats-bar"></div>
+        <div class="insight-box" id="urban-nuance-box"></div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="forest-title">Standardized Effects (β) &amp; 95% HC3 CI</h2>
+          </div>
+          <div id="forest-plot" class="svg-host"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="semipartial-title">Unique Variance Explained (Semi-Partial R², Model 1)</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="semipartial-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-grid mt-16">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="reg-table-title">Parameter Estimates</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="regression-table">
+              <thead>
+                <tr>
+                  <th id="rth-term">Predictor</th>
+                  <th class="num"><abbr class="term-tip" data-tip="beta">β</abbr></th>
+                  <th class="num" id="rth-se"><abbr class="term-tip" data-tip="hc3">HC3 SE</abbr></th>
+                  <th class="num">t</th>
+                  <th class="num" id="rth-p">p-value</th>
+                  <th class="num"><abbr class="term-tip" data-tip="vif">VIF</abbr></th>
+                  <th class="num" id="rth-sr2"><abbr class="term-tip" data-tip="sr2">Semi-part. R²</abbr></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="corr-title">Bivariate Correlation Matrix (r)</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table corr-table" id="correlation-table"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CONDITIONAL SCENARIO SIMULATOR -->
+    <section id="tab-scenarios" class="tab-panel">
+      <p class="tab-cue" id="cue-tab-scenarios"></p>
+      <div class="warning-banner" id="scenario-disclaimer"></div>
+
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="sim-controls-title">Scenario Parameters</h2>
+          </div>
+          <div class="sim-controls">
+            <div class="control-group">
+              <label for="sim-target" id="lbl-sim-target">Target EPCI Group</label>
+              <select id="sim-target">
+                <option value="q1">Q1 Priority Zones (304 EPCIs)</option>
+                <option value="all_below_25">All EPCIs with Mean APL &lt; 2.5</option>
+                <option value="all">All Metropolitan EPCIs (1,230)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="sim-density" id="lbl-sim-density">Restrict by Density Tier</label>
+              <select id="sim-density">
+                <option value="all">All Density Tiers</option>
+                <option value="3">Rural Only (Tier 3)</option>
+                <option value="2">Intermediate Only (Tier 2)</option>
+                <option value="1">Dense Urban Only (Tier 1)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="sim-boost" id="lbl-sim-boost">Hypothetical APL Addition (+Δ consultations / inhab. / yr)</label>
+              <div class="range-row">
+                <input type="range" id="sim-boost" min="0" max="1.2" step="0.05" value="0.40" />
+                <span id="sim-boost-val" class="range-val tabular-nums">+0.40</span>
+              </div>
+            </div>
+            <p class="card-note" id="sim-assumption-note"></p>
+          </div>
+
+          <div class="sim-kpis" id="sim-kpis"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="sim-chart-title">Baseline vs. Conditional Scenario</h2>
+          </div>
+          <div class="chart-box-tall">
+            <canvas id="scenario-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- METHODOLOGY ACCORDION -->
+    <section class="card mt-16 methodology-section">
+      <details id="methodology-details">
+        <summary id="methodology-summary">Methodology, Sources &amp; Limitations</summary>
+        <div id="methodology-body" class="methodology-body"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span id="footer-scope">Metropolitan France (96 Départements · 1,230 EPCIs)</span>
+      <span id="footer-credit">
+        Built by <a href="https://github.com/nicholas-gabriel" target="_blank" rel="noopener noreferrer">Nicholas Gabriel</a>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Glossary Modal / Drawer -->
+  <div id="glossary-backdrop" class="drawer-backdrop hidden" aria-hidden="true">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+      <div class="drawer-header">
+        <h2 id="glossary-title">Guide &amp; Glossary</h2>
+        <button type="button" class="btn-ghost drawer-close" id="btn-glossary-close" aria-label="Close">✕</button>
+      </div>
+      <div id="glossary-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

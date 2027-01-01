@@ -641,6 +641,9 @@
       }
     }
     renderLegend();
+    if (zoomToDept && state.map) {
+      requestAnimationFrame(() => state.map.invalidateSize());
+    }
   }
 
   function selectEpci(code, zoomTo = true) {
@@ -654,6 +657,9 @@
       });
     }
     renderDetailPanel();
+    if (state.map) {
+      requestAnimationFrame(() => state.map.invalidateSize());
+    }
   }
 
   function renderLegend() {

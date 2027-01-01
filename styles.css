@@ -515,7 +515,7 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .two-col-grid > *,
@@ -579,6 +579,16 @@ body {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+}
+
+#tab-drivers .two-col-grid > .card {
+  display: flex;
+  flex-direction: column;
+}
+
+#tab-drivers .two-col-grid .svg-host,
+#tab-drivers .two-col-grid .chart-box {
+  margin: auto 0;
 }
 
 /* Tables */

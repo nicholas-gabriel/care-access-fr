@@ -131,18 +131,18 @@
     <!-- TAB 2: QUADRANTS & OUTLIERS -->
     <section id="tab-matrix" class="tab-panel">
       <p class="tab-cue" id="cue-tab-matrix"></p>
-      <div class="two-col-grid">
+      <div class="two-col-grid matrix-top-grid">
         <div class="card">
           <div class="card-header">
             <h2 id="scatter-title">Access vs. Vulnerability Matrix (1,230 EPCIs)</h2>
           </div>
           <p class="card-note" id="scatter-note">Dashed lines show Metropolitan medians (APL = 3.172, SVI = +0.026). Click any point to inspect.</p>
-          <div class="chart-box-tall">
+          <div class="chart-box-matrix">
             <canvas id="quadrant-scatter"></canvas>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card matrix-quad-card">
           <div class="card-header">
             <h2 id="quad-table-title">Quadrant Summary (Median Splits)</h2>
           </div>
@@ -229,36 +229,34 @@
         </div>
       </div>
 
-      <div class="two-col-grid mt-16">
-        <div class="card">
-          <div class="card-header">
-            <h2 id="reg-table-title">Parameter Estimates</h2>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table" id="regression-table">
-              <thead>
-                <tr>
-                  <th id="rth-term">Predictor</th>
-                  <th class="num"><abbr class="term-tip" data-tip="beta">β</abbr></th>
-                  <th class="num" id="rth-se"><abbr class="term-tip" data-tip="hc3">HC3 SE</abbr></th>
-                  <th class="num">t</th>
-                  <th class="num" id="rth-p">p-value</th>
-                  <th class="num"><abbr class="term-tip" data-tip="vif">VIF</abbr></th>
-                  <th class="num" id="rth-sr2"><abbr class="term-tip" data-tip="sr2">Semi-part. R²</abbr></th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
+      <div class="card mt-16">
+        <div class="card-header">
+          <h2 id="reg-table-title">Parameter Estimates</h2>
         </div>
+        <div class="table-wrap">
+          <table class="data-table" id="regression-table">
+            <thead>
+              <tr>
+                <th id="rth-term">Predictor</th>
+                <th class="num"><abbr class="term-tip" data-tip="beta">β</abbr></th>
+                <th class="num" id="rth-se"><abbr class="term-tip" data-tip="hc3">HC3 SE</abbr></th>
+                <th class="num">t</th>
+                <th class="num" id="rth-p">p-value</th>
+                <th class="num"><abbr class="term-tip" data-tip="vif">VIF</abbr></th>
+                <th class="num" id="rth-sr2"><abbr class="term-tip" data-tip="sr2">Semi-part. R²</abbr></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2 id="corr-title">Bivariate Correlation Matrix (r)</h2>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table corr-table" id="correlation-table"></table>
-          </div>
+      <div class="card mt-16">
+        <div class="card-header">
+          <h2 id="corr-title">Bivariate Correlation Matrix (r)</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table corr-table" id="correlation-table"></table>
         </div>
       </div>
     </section>

@@ -141,6 +141,16 @@
         svi: "SVI Index",
         pct_pop_rural: "Rural Pop (%)",
       },
+      corrShort: {
+        apl_gp_2024: "APL 2024",
+        med_sl: "Med. Living",
+        poverty_rate: "Poverty",
+        no_car_pct: "No Car",
+        living_alone_pct: "65+ Alone",
+        single_parent_pct: "Single-Par.",
+        no_diploma_pct: "No Diploma",
+        pct_pop_rural: "Rural %",
+      },
       detailLabels: {
         apl24: "GP APL 2024",
         delta: "2023→2024 Δ*",
@@ -289,6 +299,16 @@
         pct_under_2_5: "Pop < 2,5 (%)",
         svi: "Indice IVS",
         pct_pop_rural: "Pop. rurale (%)",
+      },
+      corrShort: {
+        apl_gp_2024: "APL 2024",
+        med_sl: "Niveau vie",
+        poverty_rate: "Pauvreté",
+        no_car_pct: "Sans voit.",
+        living_alone_pct: "65+ seul",
+        single_parent_pct: "Monopar.",
+        no_diploma_pct: "Sans dipl.",
+        pct_pop_rural: "Rural %",
       },
       detailLabels: {
         apl24: "APL MG 2024",
@@ -1075,8 +1095,8 @@
     // Correlation Matrix
     const keys = ["apl_gp_2024", "med_sl", "poverty_rate", "no_car_pct", "living_alone_pct", "single_parent_pct", "no_diploma_pct", "pct_pop_rural"];
     const cm = mr.correlation_matrix;
-    const shortLbl = (k) => (t("terms")[k] || k).slice(0, 12);
-    let html = `<thead><tr><th></th>${keys.map((k) => `<th>${shortLbl(k)}</th>`).join("")}</tr></thead><tbody>`;
+    const shortLbl = (k) => t("corrShort")[k] || t("terms")[k] || k;
+    let html = `<thead><tr><th></th>${keys.map((k) => `<th title="${t("terms")[k] || k}">${shortLbl(k)}</th>`).join("")}</tr></thead><tbody>`;
     for (const a of keys) {
       html += `<tr><td>${t("terms")[a] || a}</td>`;
       for (const b of keys) {

@@ -527,6 +527,24 @@ body {
   overflow: hidden;
 }
 
+.chart-box-matrix {
+  position: relative;
+  height: 315px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.matrix-top-grid {
+  align-items: stretch;
+}
+
+.matrix-quad-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
 .svg-host {
   width: 100%;
   max-width: 100%;
@@ -579,9 +597,14 @@ body {
 .corr-table th,
 .corr-table td {
   text-align: center;
-  padding: 6px 5px;
-  font-size: 11.5px;
+  padding: 7px 6px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+.corr-table th {
+  white-space: normal;
+  line-height: 1.25;
 }
 
 .corr-table th:first-child,

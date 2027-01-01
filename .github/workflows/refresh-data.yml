@@ -1,0 +1,43 @@
+name: Scheduled Open-Data Refresh
+
+on:
+  schedule:
+    # Run on the 15th of each month at 05:00 UTC
+    - cron: "0 5 15 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh_data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python (pure stdlib, no pip install needed)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Probe live open-data sources
+        run: python scripts/probe_sources.py
+
+      - name: Rebuild processed datasets and run QA assertions
+        run: python scripts/build_data.py
+
+      - name: Commit and push updated processed datasets if changed
+        run: |
+          if [ -n "$(git status --porcelain data/processed/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/processed/
+            git commit -m "chore(data): auto-refresh processed datasets"
+            git push
+          else
+            echo "No changes in data/processed/ — skipping commit."
+          fi
+        # Note: Pushes made with the default GITHUB_TOKEN do not trigger downstream
+        # `on: push` workflows (such as deploy.yml). Trigger deploy.yml manually via
+        # workflow_dispatch or configure a fine-grained PAT if automatic chaining is desired.
